@@ -1,0 +1,65 @@
+{% extends 'tasks/base.html' %}
+
+{% block title %}My Tasks{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2>My Tasks</h2>
+        <div class="btn-group mb-3" role="group">
+            <a href="?filter=all" class="btn btn-outline-primary {% if filter == 'all' %}active{% endif %}">All</a>
+            <a href="?filter=pending" class="btn btn-outline-warning {% if filter == 'pending' %}active{% endif %}">Pending</a>
+            <a href="?filter=completed" class="btn btn-outline-success {% if filter == 'completed' %}active{% endif %}">Completed</a>
+        </div>
+        <a href="{% url 'task_create' %}" class="btn btn-primary mb-3">➕ New Task</a>
+    </div>
+</div>
+
+<div class="row">
+    {% if tasks %}
+        {% for task in tasks %}
+        <div class="col-md-6 col-lg-4 mb-3">
+            <div class="card task-card priority-{{ task.priority|lower }}">
+                <div class="card-body">
+                    <h5 class="card-title {% if task.completed %}completed{% endif %}">
+                        {{ task.title }}
+                    </h5>
+                    <p class="card-text text-muted">{{ task.description|truncatewords:15 }}</p>
+                    
+                    <div class="mb-2">
+                        <span class="badge bg-{% if task.priority == 'H' %}danger{% elif task.priority == 'M' %}warning{% else %}success{% endif %}">
+                            {{ task.get_priority_display }}
+                        </span>
+                        {% if task.due_date %}
+                            <span class="badge bg-info">Due: {{ task.due_date }}</span>
+                        {% endif %}
+                        {% if task.completed %}
+                            <span class="badge bg-success">✓ Completed</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="btn-group btn-group-sm" role="group">
+                        <a href="{% url 'task_toggle' task.pk %}" class="btn btn-outline-success">
+                            {% if task.completed %}↶ Undo{% else %}✓ Complete{% endif %}
+                        </a>
+                        <a href="{% url 'task_update' task.pk %}" class="btn btn-outline-primary">✎ Edit</a>
+                        <a href="{% url 'task_delete' task.pk %}" class="btn btn-outline-danger">🗑 Delete</a>
+                    </div>
+                    
+                    <div class="mt-2">
+                        <small class="text-muted">Created: {{ task.created_at|date:"M d, Y" }}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12">
+            <div class="alert alert-info text-center">
+                <h4>No tasks yet!</h4>
+                <p>Click "New Task" to create your first task.</p>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
